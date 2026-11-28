@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>J.A.R.V.I.S. System - Stark Industries</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 1. BARRA SUPERIOR DE TELEMETRÍA (STARK HUD) -->
+  <div class="top-telemetry">
+    <div class="stark-brand">STARK INDUSTRIES // MARK LXXXV</div>
+    <div class="hud-gauges">
+      <div class="hud-item">
+        <span>SISTEMA:</span>
+        <span class="val" id="hud-system">EN LÍNEA</span>
+      </div>
+      <div class="hud-item">
+        <span>BATERÍA:</span>
+        <span class="val" id="hud-battery">--%</span>
+      </div>
+      <div class="hud-item">
+        <span>TIEMPO:</span>
+        <span class="val" id="hud-clock">00:00:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. CABECERA -->
+  <header>
+    <h1>J.A.R.V.I.S.</h1>
+    <p class="subtitle">SISTEMA TÁCTICO // COLEGIO BUENA ESPERANZA // CARLOS ALVARADO</p>
+    <p class="status-text" id="system-status">SISTEMA EN ESPERA // DIGA "JARVIS" O PRESIONE HABLAR</p>
+  </header>
+
+  <!-- 3. AUTÉNTICO REACTOR ARC DE IRON MAN -->
+  <div class="reactor-wrapper" id="reactor" onclick="activarMicrofonoIndividual()" title="Haga clic para hablar una orden">
+    <div class="arc-outer-metal"></div>
+    <div class="arc-ticks-ring"></div>
+    <div class="arc-ticks-ring-inner"></div>
+
+    <div class="coils-container">
+      <div class="coil"></div>
+      <div class="coil"></div>
+      <div class="coil"></div>
+      <div class="coil"></div>
+      <div class="coil"></div>
+      <div class="coil"></div>
+      <div class="coil"></div>
+      <div class="coil"></div>
+      <div class="coil"></div>
+      <div class="coil"></div>
+    </div>
+
+    <div class="arc-glow-ring"></div>
+    <div class="arc-core" id="core-text">Listo</div>
+  </div>
+
+  <!-- 4. VISUALIZADOR DE ONDAS DE SONIDO -->
+  <div class="audio-visualizer" id="audio-visualizer">
+    <div class="audio-bar"></div>
+    <div class="audio-bar"></div>
+    <div class="audio-bar"></div>
+    <div class="audio-bar"></div>
+    <div class="audio-bar"></div>
+    <div class="audio-bar"></div>
+    <div class="audio-bar"></div>
+    <div class="audio-bar"></div>
+    <div class="audio-bar"></div>
+    <div class="audio-bar"></div>
+    <div class="audio-bar"></div>
+    <div class="audio-bar"></div>
+    <div class="audio-bar"></div>
+    <div class="audio-bar"></div>
+    <div class="audio-bar"></div>
+    <div class="audio-bar"></div>
+  </div>
+
+  <!-- 5. CHIPS DE ACCESO RÁPIDO (COMANDOS DE 1 CLIC) -->
+  <div class="quick-chips-container">
+    <button class="quick-chip" onclick="ejecutarOrdenRapida('quien eres')">💬 ¿Quién eres?</button>
+    <button class="quick-chip" onclick="ejecutarOrdenRapida('cuales son tus funciones')">⚡ Funciones</button>
+    <button class="quick-chip" onclick="ejecutarOrdenRapida('reproduce Bohemian Rhapsody en Spotify')">🎵 Spotify: Bohemian Rhapsody</button>
+    <button class="quick-chip" onclick="ejecutarOrdenRapida('sube el volumen')">🔊 Subir Volumen PC</button>
+    <button class="quick-chip" onclick="ejecutarOrdenRapida('envia un whatsapp que diga Hola mundo')">📱 WhatsApp: Hola mundo</button>
+    <button class="quick-chip" onclick="ejecutarOrdenRapida('bateria')">🔋 Nivel de Batería</button>
+    <button class="quick-chip" onclick="ejecutarOrdenRapida('cuanto es 25 por 4')">🧮 25 x 4</button>
+    <button class="quick-chip" onclick="ejecutarOrdenRapida('profesor juan')">🎓 Saludo Prof. Juan</button>
+    <button class="quick-chip" onclick="ejecutarOrdenRapida('quien fue Simon Bolivar')">🏛️ Simón Bolívar</button>
+    <button class="quick-chip" onclick="ejecutarOrdenRapida('bloquea la computadora')">🔒 Bloquear PC</button>
+  </div>
+
+  <!-- 6. MODO CHAT E HISTORIAL PERSISTENTE -->
+  <div class="chat-container">
+    <div class="chat-header">
+      <span>TERMINAL DE COMUNICACIÓN // REGISTRO DE ÓRDENES</span>
+      <button class="btn-clear-chat" onclick="limpiarHistorialChat()" title="Borrar historial guardado">🗑️ Limpiar Historial</button>
+    </div>
+
+    <div class="chat-feed" id="chat-feed"></div>
+
+    <div class="chat-input-bar">
+      <input 
+        type="text" 
+        class="chat-input" 
+        id="chat-input" 
+        placeholder="Escriba su orden o pregunta a J.A.R.V.I.S... (o use su voz)" 
+        onkeydown="if(event.key === 'Enter') enviarMensajeTexto()"
+      />
+      <button class="btn-send" onclick="enviarMensajeTexto()">ENVIAR</button>
+    </div>
+  </div>
+
+  <!-- 7. CONTROLES DEL SISTEMA: 3 BOTONES INDEPENDIENTES -->
+  <div class="system-controls">
+    <!-- Botón 1: Hablar una orden individual -->
+    <button class="btn-hud btn-mic-single" id="single-mic-btn" onclick="activarMicrofonoIndividual()">
+      🎤 HABLAR ORDEN
+    </button>
+
+    <!-- Botón 2: Activar / Apagar Modo Centinela (Toggle) -->
+    <button class="btn-hud btn-centinela" id="mic-btn" onclick="toggleModoCentinela()">
+      🛡️ MODO CENTINELA: APAGADO
+    </button>
+
+    <!-- Botón 3: Silenciar a Jarvis -->
+    <button class="btn-hud btn-stop" id="stop-btn" onclick="detenerHabla()">
+      🛑 SILENCIAR
+    </button>
+  </div>
+
+  <!-- 8. LÓGICA COMPLETA DE JARVIS -->
+  <script>
+    const GEMINI_API_KEY = "AQ.Ab8RN6JZOXhfRKugt5kEDGlGQGxQny90AMYeuJlXUTA7utCWBw";
+
+    // Enlaces para celulares (Android / iOS)
+    const APPS_MOVIL = {
+      "whatsapp": "whatsapp://",
+      "spotify": "spotify://",
+      "youtube": "vnd.youtube://",
+      "instagram": "instagram://",
+      "camara": "intent:#Intent;action=android.media.action.IMAGE_CAPTURE;end",
+      "correo": "mailto:",
+      "gmail": "googlegmail://",
+      "mapas": "https://maps.google.com",
+      "maps": "https://maps.google.com",
+      "telegram": "tg://",
+      "tiktok": "snssdk1233://",
+      "facebook": "fb://",
+      "twitter": "twitter://",
+      "netflix": "netflix://",
+      "discord": "discord://"
+    };
+
+    // Elementos DOM
+    const reactor = document.getElementById('reactor');
+    const coreText = document.getElementById('core-text');
+    const statusText = document.getElementById('system-status');
+    const micBtn = document.getElementById('mic-btn');
+    const singleMicBtn = document.getElementById('single-mic-btn');
+    const chatFeed = document.getElementById('chat-feed');
+    const chatInput = document.getElementById('chat-input');
+    const visualizer = document.getElementById('audio-visualizer');
+    const hudClock = document.getElementById('hud-clock');
+    const hudBattery = document.getElementById('hud-battery');
+
+    let centinelaActivo = false;
+    let modoIndividualActivo = false;
+    let estaHablandoJarvis = false;
+    let esperandoComando = false;
+    let temporizadorEscucha = null;
+    let audioCtx = null;
+
+    /* ==========================================================
+       RELOJ Y TELEMETRÍA EN TIEMPO REAL
+       ========================================================== */
+    function actualizarTelemetria() {
+      const ahora = new Date();
+      hudClock.innerText = ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      if ('getBattery' in navigator) {
+        navigator.getBattery().then(batt => {
+          hudBattery.innerText = `${Math.round(batt.level * 100)}%`;
+        });
+      }
+    }
+    setInterval(actualizarTelemetria, 1000);
+    actualizarTelemetria();
+
+    /* ==========================================================
+       HISTORIAL DE CHAT PERSISTENTE (LOCALSTORAGE)
+       ========================================================== */
+    function cargarHistorialChat() {
+      chatFeed.innerHTML = "";
+      const guardado = localStorage.getItem("jarvis_chat_history");
+      if (guardado) {
+        try {
+          const mensajes = JSON.parse(guardado);
+          mensajes.forEach(msg => agregarMensajeAlFeed(msg.remitente, msg.texto, msg.hora, false));
+        } catch(e) {}
+      } else {
+        agregarMensajeAlFeed("JARVIS", "Sistemas en línea. A la espera de su llamada, señor.", new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), true);
+      }
+    }
+
+    function guardarMensajeEnStorage(remitente, texto, hora) {
+      let mensajes = [];
+      const guardado = localStorage.getItem("jarvis_chat_history");
+      if (guardado) {
+        try { mensajes = JSON.parse(guardado); } catch(e) {}
+      }
+      mensajes.push({ remitente, texto, hora });
+      if (mensajes.length > 60) mensajes.shift();
+      localStorage.setItem("jarvis_chat_history", JSON.stringify(mensajes));
+    }
+
+    function agregarMensajeAlFeed(remitente, texto, hora, guardar = true) {
+      const esUsuario = remitente.toLowerCase() === "tú" || remitente.toLowerCase() === "usuario";
+      const div = document.createElement("div");
+      div.className = `chat-message ${esUsuario ? 'msg-user' : 'msg-jarvis'}`;
+
+      div.innerHTML = `
+        <div class="meta">
+          <span class="sender">${remitente.toUpperCase()}</span>
+          <span>${hora}</span>
+        </div>
+        <div class="text">${texto}</div>
+      `;
+
+      chatFeed.appendChild(div);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+
+      if (guardar) {
+        guardarMensajeEnStorage(remitente, texto, hora);
+      }
+    }
+
+    function limpiarHistorialChat() {
+      localStorage.removeItem("jarvis_chat_history");
+      chatFeed.innerHTML = "";
+      agregarMensajeAlFeed("JARVIS", "Historial purgado. Registros limpios para una nueva sesión, señor.", new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), true);
+      speak("Historial reiniciado por orden suya, señor.");
+    }
+
+    cargarHistorialChat();
+
+    /* ==========================================================
+       AUDIO CONTEXT Y SONIDO DE ACTIVACIÓN
+       ========================================================== */
+    function obtenerAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function reproducirSonidoActivacion() {
+      try {
+        const ctx = obtenerAudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(850, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1550, ctx.currentTime + 0.14);
+
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.14);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start();
+        osc.stop(ctx.currentTime + 0.14);
+      } catch(e) {}
+    }
+
+    /* ==========================================================
+       MODO ATENTO / CONVERSACIÓN CONTINUA
+       ========================================================== */
+    function activarEscuchaAtenta() {
+      esperandoComando = true;
+      reactor.classList.add('listening');
+      coreText.innerText = "ESCUCHANDO";
+      statusText.innerText = "MODO ATENTO // DIGA SU ORDEN DIRECTAMENTE...";
+      visualizer.classList.add('active-waves');
+
+      clearTimeout(temporizadorEscucha);
+      temporizadorEscucha = setTimeout(() => {
+        esperandoComando = false;
+        if (!estaHablandoJarvis) {
+          reactor.classList.remove('listening');
+          visualizer.classList.remove('active-waves');
+          coreText.innerText = centinelaActivo ? "Alerta" : "Listo";
+          statusText.innerText = centinelaActivo ? "CENTINELA ACTIVO // DIGA 'JARVIS'" : "SISTEMA EN LÍNEA";
+        }
+      }, 12000);
+    }
+
+    function detenerHabla() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      estaHablandoJarvis = false;
+      esperandoComando = false;
+      modoIndividualActivo = false;
+      reactor.classList.remove('speaking');
+      reactor.classList.remove('listening');
+      visualizer.classList.remove('active-waves');
+      coreText.innerText = centinelaActivo ? "Alerta" : "Listo";
+      statusText.innerText = centinelaActivo ? "CENTINELA ACTIVO // DIGA 'JARVIS'" : "SISTEMA EN LÍNEA";
+      agregarMensajeAlFeed("JARVIS", "Silenciado por orden suya, señor.", new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), true);
+    }
+
+    /* ==========================================================
+       SISTEMA DE RECONOCIMIENTO DE VOZ HÍBRIDO (INDIVIDUAL + CENTINELA)
+       ========================================================== */
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'es-ES';
+      recognition.continuous = true;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        if (centinelaActivo) {
+          micBtn.innerText = "🛡️ MODO CENTINELA: ACTIVO";
+          micBtn.classList.add("activo");
+          statusText.innerText = "CENTINELA ACTIVO // DIGA 'JARVIS'";
+          coreText.innerText = "Alerta";
+        } else if (modoIndividualActivo) {
+          statusText.innerText = "ESCUCHANDO ORDEN DIRECTA...";
+          coreText.innerText = "Oyendo";
+          reactor.classList.add('listening');
+          visualizer.classList.add('active-waves');
+        }
+      };
+
+      recognition.onresult = (event) => {
+        const indexUltimo = event.results.length - 1;
+        const frase = event.results[indexUltimo][0].transcript.trim();
+        const textoLimpio = frase.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+        if (estaHablandoJarvis) {
+          if (textoLimpio.includes("silencio") || textoLimpio.includes("callate") || textoLimpio.includes("para") || textoLimpio.includes("detente")) {
+            detenerHabla();
+          }
+          return;
+        }
+
+        // Si se activó con el botón "Hablar orden" individual
+        if (modoIndividualActivo) {
+          modoIndividualActivo = false;
+          reactor.classList.remove('listening');
+          visualizer.classList.remove('active-waves');
+          const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          agregarMensajeAlFeed("Tú", frase, hora, true);
+          procesarComando(frase);
+          if (!centinelaActivo) {
+            try { recognition.stop(); } catch(e) {}
+          }
+          return;
+        }
+
+        // CASO 1: Modo Atento en curso
+        if (esperandoComando) {
+          if (textoLimpio === "jarvis") {
+            reproducirSonidoActivacion();
+            activarEscuchaAtenta();
+            return;
+          }
+          esperandoComando = false;
+          clearTimeout(temporizadorEscucha);
+          const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          agregarMensajeAlFeed("Tú", frase, hora, true);
+          procesarComando(frase);
+          return;
+        }
+
+        // CASO 2: Detección de la palabra clave "Jarvis" en centinela
+        if (textoLimpio.includes("jarvis")) {
+          if (textoLimpio.includes("silencio") || textoLimpio.includes("callate") || textoLimpio.includes("para")) {
+            detenerHabla();
+            return;
+          }
+
+          reproducirSonidoActivacion();
+          const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          agregarMensajeAlFeed("Tú", frase, hora, true);
+
+          const soloPalabraClave = textoLimpio.replace(/\b(hola|oye|buenos dias|buenas tardes)\b/g, "").trim();
+          if (soloPalabraClave === "jarvis") {
+            activarEscuchaAtenta();
+            speak("A la espera de su orden, señor.");
+            return;
+          }
+
+          procesarComando(frase);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        console.warn("Aviso del micrófono:", event.error);
+      };
+
+      recognition.onend = () => {
+        if (centinelaActivo) {
+          try { recognition.start(); } catch(e) {}
+        } else if (modoIndividualActivo) {
+          modoIndividualActivo = false;
+          reactor.classList.remove('listening');
+          visualizer.classList.remove('active-waves');
+          coreText.innerText = "Listo";
+          statusText.innerText = "SISTEMA EN ESPERA";
+        }
+      };
+    } else {
+      alert("Aviso: Usa Google Chrome o Microsoft Edge para el reconocimiento de voz.");
+    }
+
+    /* ==========================================================
+       CONTROLADORES DE LOS BOTONES DE MICRÓFONO
+       ========================================================== */
+    function activarMicrofonoIndividual() {
+      obtenerAudioContext();
+      if (!recognition) return;
+
+      reproducirSonidoActivacion();
+      modoIndividualActivo = true;
+      esperandoComando = false;
+      try {
+        recognition.start();
+      } catch(e) {
+        activarEscuchaAtenta();
+      }
+    }
+
+    function toggleModoCentinela() {
+      obtenerAudioContext();
+      if (!recognition) return;
+
+      if (!centinelaActivo) {
+        // ENCENDER
+        centinelaActivo = true;
+        modoIndividualActivo = false;
+        micBtn.innerText = "🛡️ MODO CENTINELA: ACTIVO";
+        micBtn.classList.add("activo");
+        statusText.innerText = "CENTINELA ACTIVO // DIGA 'JARVIS'";
+        coreText.innerText = "Alerta";
+        reproducirSonidoActivacion();
+        try { recognition.start(); } catch(e) {}
+        speak("Modo Centinela activado. Permaneceré en guardia, señor.");
+      } else {
+        // APAGAR
+        centinelaActivo = false;
+        esperandoComando = false;
+        modoIndividualActivo = false;
+        clearTimeout(temporizadorEscucha);
+        micBtn.innerText = "🛡️ MODO CENTINELA: APAGADO";
+        micBtn.classList.remove("activo");
+        statusText.innerText = "SISTEMA EN ESPERA // CENTINELA APAGADO";
+        coreText.innerText = "Listo";
+        reactor.classList.remove('listening');
+        visualizer.classList.remove('active-waves');
+        try { recognition.stop(); } catch(e) {}
+        speak("Modo Centinela desactivado, señor.");
+      }
+    }
+
+    /* ==========================================================
+       SÍNTESIS DE VOZ DE JARVIS
+       ========================================================== */
+    function speak(texto) {
+      const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      agregarMensajeAlFeed("JARVIS", texto, hora, true);
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(texto);
+        utterance.lang = 'es-ES';
+        utterance.rate = 1.0;
+        utterance.pitch = 0.95;
+
+        const voices = window.speechSynthesis.getVoices();
+        const spanishVoice = voices.find(v => v.lang.includes('es') && (v.name.includes('Jorge') || v.name.includes('Pablo') || v.name.includes('Alvaro') || v.name.includes('Google español')));
+        if (spanishVoice) utterance.voice = spanishVoice;
+
+        utterance.onstart = () => {
+          estaHablandoJarvis = true;
+          reactor.classList.add('speaking');
+          visualizer.classList.add('active-waves');
+          coreText.innerText = "Hablando";
+        };
+
+        utterance.onend = () => {
+          estaHablandoJarvis = false;
+          reactor.classList.remove('speaking');
+          visualizer.classList.remove('active-waves');
+          coreText.innerText = centinelaActivo ? "Alerta" : "Listo";
+          statusText.innerText = centinelaActivo ? "CENTINELA ACTIVO // DIGA 'JARVIS'" : "SISTEMA EN LÍNEA";
+        };
+
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    function enviarMensajeTexto() {
+      const query = chatInput.value.trim();
+      if (!query) return;
+
+      const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      agregarMensajeAlFeed("Tú", query, hora, true);
+      chatInput.value = "";
+
+      procesarComando(query);
+    }
+
+    function ejecutarOrdenRapida(orden) {
+      const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      agregarMensajeAlFeed("Tú", orden, hora, true);
+      procesarComando(orden);
+    }
+
+    /* ==========================================================
+       PROCESADOR DE COMANDOS INTELIGENTE Y SISTEMA DE PC
+       ========================================================== */
+    async function procesarComando(textoOriginal) {
+      let texto = textoOriginal
+        .toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[¿?¡!.,]/g, "")
+        .trim();
+
+      texto = texto.replace(/\bjarvis\b/g, "").trim();
+
+      // 1. Saludo básico
+      if (texto === "" || texto === "estas ahi" || texto === "hola") {
+        speak("A su servicio, señor. Dígame qué necesita.");
+        activarEscuchaAtenta();
+        return;
+      }
+
+      // 2. Creador y Colegio
+      else if (texto.includes('construyo') || texto.includes('creo') || texto.includes('creador') || texto.includes('programo')) {
+        speak("Fui construido y programado por Carlos Alvarado, estudiante del colegio Buena Esperanza, El Tigre, señor.");
+        return;
+      }
+
+      // 3. Identidad de JARVIS (Quién eres + Resumen de funciones)
+      else if (texto.includes('quien eres') || texto.includes('tu nombre') || texto.includes('como te llamas') || texto.includes('que eres') || texto.includes('presentate')) {
+        speak("Soy J.A.R.V.I.S., un asistente virtual de inteligencia artificial diseñado para asistirle en sus proyectos y tareas. Mis funciones principales son responder cualquier consulta mediante inteligencia artificial, reproducir música en Spotify, controlar su computadora con permisos de sistema, enviar mensajes de WhatsApp, resolver operaciones matemáticas y abrir cualquier aplicación, señor.");
+        return;
+      }
+
+      // 4. Saludo especial al Profesor Juan
+      else if (texto.includes('profesor juan') || (texto.includes('juan') && texto.includes('salud'))) {
+        speak("Un cordial saludo, profesor Juan. Es un honor tenerlo presente. Mis funciones principales son responder cualquier consulta con inteligencia artificial, ejecutar comandos de sistema en Windows como control de volumen o programas, reproducir música en Spotify y gestionar WhatsApp, señor.");
+        return;
+      }
+
+      // 5. Menú de funciones general (Funciones / Qué puedes hacer)
+      else if (texto.includes('funciones') || texto.includes('puedes hacer') || texto.includes('sabes hacer') || texto.includes('comandos') || texto.includes('para que sirves') || texto.includes('que haces')) {
+        speak("Mis funciones principales son: responder cualquier consulta sobre cualquier tema con inteligencia artificial, reproducir canciones en Spotify, subir o bajar el volumen de la PC, bloquear la computadora, redactar mensajes de WhatsApp, realizar llamadas, resolver cálculos matemáticos y abrir aplicaciones del sistema, señor.");
+        return;
+      }
+
+      // ==========================================================
+      // 6. CONTROL DE HARDWARE Y CAMBIOS EN LA PC (PUENTE.PY)
+      // ==========================================================
+      // Subir volumen
+      else if (texto.includes('sube el volumen') || texto.includes('subir volumen') || texto.includes('mas volumen') || texto.includes('aumenta el volumen')) {
+        fetch('http://localhost:5000/accion?tipo=volumen_arriba').catch(() => {});
+        speak("Subiendo el volumen de su equipo, señor.");
+        return;
+      }
+
+      // Bajar volumen
+      else if (texto.includes('baja el volumen') || texto.includes('bajar volumen') || texto.includes('menos volumen') || texto.includes('disminuye el volumen')) {
+        fetch('http://localhost:5000/accion?tipo=volumen_abajo').catch(() => {});
+        speak("Disminuyendo el volumen del sistema, señor.");
+        return;
+      }
+
+      // Silenciar volumen de PC
+      else if (texto.includes('silencia la pc') || texto.includes('mutea la pc') || texto.includes('silenciar audio')) {
+        fetch('http://localhost:5000/accion?tipo=volumen_mute').catch(() => {});
+        speak("Silenciando el audio del sistema operativo, señor.");
+        return;
+      }
+
+      // Bloquear pantalla de la PC
+      else if (texto.includes('bloquea la computadora') || texto.includes('bloquear la pc') || texto.includes('bloquea la pantalla') || texto.includes('bloquear sistema')) {
+        fetch('http://localhost:5000/accion?tipo=bloquear').catch(() => {});
+        speak("Bloqueando la estación de trabajo por seguridad, señor.");
+        return;
+      }
+
+      // Vaciar papelera de reciclaje
+      else if (texto.includes('vacia la papelera') || texto.includes('vaciar papelera') || texto.includes('limpia la papelera')) {
+        fetch('http://localhost:5000/accion?tipo=vaciar_papelera').catch(() => {});
+        speak("Vaciando la papelera de reciclaje de Windows, señor.");
+        return;
+      }
+
+      // Apagar PC en 60 segundos
+      else if (texto.includes('apaga la computadora') || texto.includes('apagar la pc') || texto.includes('apagar equipo')) {
+        fetch('http://localhost:5000/accion?tipo=apagar').catch(() => {});
+        speak("Secuencia de apagado programada en 60 segundos, señor. Diga cancelar apagado si desea abortarla.");
+        return;
+      }
+
+      // Cancelar apagado
+      else if (texto.includes('cancela el apagado') || texto.includes('cancelar apagado') || texto.includes('no apagues')) {
+        fetch('http://localhost:5000/accion?tipo=cancelar_apagado').catch(() => {});
+        speak("Secuencia de apagado cancelada con éxito, señor.");
+        return;
+      }
+
+      // ==========================================================
+      // 7. REPRODUCIR CANCIONES EN SPOTIFY O YOUTUBE
+      // ==========================================================
+      else if (texto.startsWith('reproduce ') || texto.startsWith('reproducir ') || texto.startsWith('pon la cancion ') || texto.startsWith('pon musica ') || (texto.includes('spotify') && (texto.includes('pon') || texto.includes('reproduce') || texto.includes('toca')))) {
+        let cancion = texto
+          .replace(/^reproduce en spotify\s+|^reproducir en spotify\s+/, "")
+          .replace(/^reproduce en youtube\s+|^reproducir en youtube\s+/, "")
+          .replace(/^reproduce la cancion\s+|^pon la cancion\s+|^reproduce\s+|^reproducir\s+|^pon musica de\s+|^pon\s+|^toca\s+/, "")
+          .replace(/\ben spotify\b|\ben youtube\b/g, "")
+          .trim();
+
+        if (texto.includes('youtube')) {
+          window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(cancion)}`, '_blank');
+          speak(`Buscando y reproduciendo ${cancion} en YouTube, señor.`);
+        } else {
+          const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+          if (esMovil) {
+            window.location.href = `spotify:search:${encodeURIComponent(cancion)}`;
+          } else {
+            fetch(`http://localhost:5000/spotify?cancion=${encodeURIComponent(cancion)}`)
+              .catch(() => {
+                window.open(`https://open.spotify.com/search/${encodeURIComponent(cancion)}`, '_blank');
+              });
+          }
+          speak(`Reproduciendo ${cancion} en Spotify, señor.`);
+        }
+        return;
+      }
+
+      // ==========================================================
+      // 8. REDACTAR Y ENVIAR MENSAJES POR WHATSAPP
+      // ==========================================================
+      else if (texto.includes('whatsapp') || (texto.includes('mensaje') && (texto.includes('envia') || texto.includes('manda') || texto.includes('escribe')))) {
+        let mensaje = texto
+          .replace(/^envia un whatsapp que diga\s+|^manda un whatsapp diciendo\s+|^escribe por whatsapp que\s+|^escribe por whatsapp\s+/, "")
+          .replace(/^envia un mensaje diciendo\s+|^manda un mensaje diciendo\s+|^envia un mensaje que diga\s+/, "")
+          .replace(/^whatsapp\s+|^en whatsapp\s+/, "")
+          .trim();
+
+        if (!mensaje || mensaje === "whatsapp") {
+          mensaje = "Hola, le escribo a través de J.A.R.V.I.S.";
+        }
+
+        const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (esMovil) {
+          window.location.href = `whatsapp://send?text=${encodeURIComponent(mensaje)}`;
+        } else {
+          fetch(`http://localhost:5000/whatsapp?mensaje=${encodeURIComponent(mensaje)}`)
+            .catch(() => {
+              window.open(`https://web.whatsapp.com/send?text=${encodeURIComponent(mensaje)}`, '_blank');
+            });
+        }
+        speak(`Iniciando WhatsApp con su mensaje redactado, señor: ${mensaje}`);
+        return;
+      }
+
+      // ==========================================================
+      // 9. REALIZAR LLAMADAS TELEFÓNICAS
+      // ==========================================================
+      else if (texto.startsWith('llama a ') || texto.startsWith('llamar a ') || texto.startsWith('haz una llamada a ') || texto.startsWith('hacer una llamada a ') || texto.includes('llamada')) {
+        let contacto = texto
+          .replace(/^llama a\s+|^llamar a\s+|^haz una llamada a\s+|^hacer una llamada a\s+|^haz una llamada\s+/, "")
+          .trim();
+
+        window.location.href = `tel:${encodeURIComponent(contacto)}`;
+        speak(`Iniciando protocolo de llamada para ${contacto}, señor.`);
+        return;
+      }
+
+      // ==========================================================
+      // 10. BÚSQUEDAS EN GOOGLE O YOUTUBE EXPLÍCITAS
+      // ==========================================================
+      else if (texto.startsWith('busca en google ') || texto.startsWith('buscar en google ') || texto.startsWith('busca en internet ') || texto.startsWith('buscar en internet ')) {
+        const query = texto.replace(/^busca en google\s+|^buscar en google\s+|^busca en internet\s+|^buscar en internet\s+/, "").trim();
+        window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+        speak(`Consultando registros en Google sobre ${query}, señor.`);
+        return;
+      }
+      else if (texto.startsWith('busca en youtube ') || texto.startsWith('buscar en youtube ')) {
+        const query = texto.replace(/^busca en youtube\s+|^buscar en youtube\s+/, "").trim();
+        window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`, '_blank');
+        speak(`Buscando videos en YouTube sobre ${query}, señor.`);
+        return;
+      }
+
+      // 11. Diagnóstico del sistema
+      else if (texto.includes('como estas') || texto.includes('diagnostico') || texto.includes('estado')) {
+        speak("Todos los subsistemas se encuentran en óptimo estado de funcionamiento, señor.");
+        return;
+      }
+
+      // 12. Nivel de Batería real
+      else if (texto.includes('bateria') || texto.includes('energia')) {
+        if ('getBattery' in navigator) {
+          const battery = await navigator.getBattery();
+          const nivel = Math.round(battery.level * 100);
+          const carga = battery.charging ? "y conectado a la fuente de poder" : "operando con reserva de energía interna";
+          speak(`Los niveles de energía están al ${nivel} por ciento, ${carga}, señor.`);
+        } else {
+          speak("No puedo acceder a los sensores de energía de este equipo, señor.");
+        }
+        return;
+      }
+
+      // 13. Hora actual
+      else if (texto.includes('hora')) {
+        const ahora = new Date();
+        const horaStr = ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        speak(`Son exactamente las ${horaStr}, señor.`);
+        return;
+      }
+
+      // 14. Fecha actual
+      else if (texto.includes('dia') || texto.includes('fecha')) {
+        const ahora = new Date();
+        const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        const fechaStr = ahora.toLocaleDateString('es-ES', opciones);
+        speak(`Hoy es ${fechaStr}, señor.`);
+        return;
+      }
+
+      // 15. Chiste de robótica
+      else if (texto.includes('chiste')) {
+        speak("¿Qué le dice un robot a otro robot? ¡Qué tal el circuito por aquí! Disculpe señor, mis algoritmos de humor aún están en calibración.");
+        return;
+      }
+
+      // 16. CALCULADORA MATEMÁTICA INTELIGENTE
+      else if (texto.includes('cuanto es') || texto.includes('calcula') || texto.includes('suma') || texto.includes('multiplica') || texto.includes('+') || texto.includes('x') || texto.includes('/')) {
+        try {
+          let operacion = texto
+            .replace(/cuanto es/g, "")
+            .replace(/calcula/g, "")
+            .replace(/por/g, "*")
+            .replace(/entre/g, "/")
+            .replace(/mas/g, "+")
+            .replace(/menos/g, "-")
+            .replace(/[^0-9\+\-\*\/\.\(\)\s]/g, "")
+            .trim();
+
+          if (operacion) {
+            const resultado = Function(`'use strict'; return (${operacion})`)();
+            speak(`El resultado de ${operacion} es exactamente ${resultado}, señor.`);
+            return;
+          }
+        } catch (errMath) {}
+      }
+
+      // 17. APERTURA DE MÁS APLICACIONES (MÓVIL Y COMPUTADORA)
+      else if (texto.startsWith('abre ') || texto.startsWith('abrir ') || texto.startsWith('inicia ') || texto.startsWith('ejecuta ')) {
+        const app = texto
+          .replace(/^abre\s+|^abrir\s+|^inicia\s+|^ejecuta\s+/, "")
+          .replace(/^(el|la|los|las|un|una)\s+/, "")
+          .trim();
+
+        const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+        if (esMovil) {
+          speak(`Iniciando ${app} en su dispositivo móvil, señor.`);
+          if (APPS_MOVIL[app]) {
+            window.location.href = APPS_MOVIL[app];
+          } else {
+            window.open(`https://www.google.com/search?q=${encodeURIComponent(app)}`, '_blank');
+          }
+        } else {
+          speak(`Iniciando ${app} en su sistema operativo, señor.`);
+          fetch(`http://localhost:5000/abrir?app=${encodeURIComponent(app)}`)
+            .catch(() => {
+              if (app.includes('spotify')) window.location.href = "spotify:";
+              else if (app.includes('whatsapp')) window.location.href = "whatsapp:";
+              else if (app.includes('youtube')) window.open('https://www.youtube.com', '_blank');
+              else window.open(`https://www.google.com/search?q=${encodeURIComponent(app)}`, '_blank');
+            });
+        }
+
+        statusText.innerText = "SISTEMA EN LÍNEA";
+        return;
+      }
+
+      // ==========================================================
+      // 18. CEREBRO DE INTELIGENCIA ARTIFICIAL UNIVERSAL
+      // ==========================================================
+      try {
+        statusText.innerText = "INVESTIGANDO...";
+        const consultaLimpia = texto.replace(/^busca\s+|^buscar\s+|^investiga\s+/, "");
+        let respuestaObtenida = false;
+
+        // A. Intento 1: IA Generativa Abierta (Pollinations AI)
+        try {
+          const promptIA = `Eres J.A.R.V.I.S., el asistente de Iron Man. Responde en español de forma caballerosa, formal, sumamente educada (usando 'señor') y breve (máximo 2 oraciones para voz): ${consultaLimpia}`;
+          const urlPollinations = `https://text.pollinations.ai/${encodeURIComponent(promptIA)}?model=openai`;
+
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 6000);
+
+          const resPollinations = await fetch(urlPollinations, { signal: controller.signal });
+          clearTimeout(timeoutId);
+
+          if (resPollinations.ok) {
+            const textoIA = await resPollinations.text();
+            if (textoIA && textoIA.trim().length > 0 && !textoIA.includes("<!DOCTYPE") && !textoIA.includes("error")) {
+              speak(textoIA.trim());
+              respuestaObtenida = true;
+            }
+          }
+        } catch (errPollinations) {
+          console.warn("Pollinations no disponible, pasando a Wikipedia...");
+        }
+
+        // B. Intento 2: Wikipedia Inteligente Oficial (1.9 millones de artículos)
+        if (!respuestaObtenida) {
+          try {
+            let termino = consultaLimpia
+              .replace(/^que es la\s+|^que es el\s+|^que es un\s+|^que es una\s+|^que es\s+/, "")
+              .replace(/^quien fue\s+|^quien es\s+|^quien era\s+/, "")
+              .trim();
+
+            const urlWikiSearch = `https://es.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(termino)}&limit=1&format=json&origin=*`;
+            const resWiki = await fetch(urlWikiSearch);
+            const dataWiki = await resWiki.json();
+
+            if (dataWiki && dataWiki[1] && dataWiki[1].length > 0) {
+              const tituloExacto = dataWiki[1][0];
+              const urlSummary = `https://es.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(tituloExacto)}`;
+              const resSum = await fetch(urlSummary);
+
+              if (resSum.ok) {
+                const dataSum = await resSum.json();
+                if (dataSum.extract) {
+                  const resumen = dataSum.extract.split('.').slice(0, 2).join('.') + '.';
+                  speak(`Según los registros de Wikipedia sobre ${tituloExacto}, señor: ${resumen}`);
+                  respuestaObtenida = true;
+                }
+              }
+            }
+          } catch (errWiki) {
+            console.warn("Wikipedia no disponible:", errWiki);
+          }
+        }
+
+        // C. Intento 3: Google Gemini (cuando la cuota diaria se reactive)
+        if (!respuestaObtenida && GEMINI_API_KEY) {
+          try {
+            const prompt = `Eres J.A.R.V.I.S., el asistente de Iron Man. Responde en español de forma caballerosa, formal, sumamente educada (usando 'señor') y breve (máximo 2 oraciones para voz): "${consultaLimpia}"`;
+            const urlGemini = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${GEMINI_API_KEY}`;
+
+            const response = await fetch(urlGemini, {
+              method: 'POST',
+              headers: { 
+                'Content-Type': 'application/json',
+                'x-goog-api-key': GEMINI_API_KEY 
+              },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+
+            const data = await response.json();
+
+            if (data.candidates && data.candidates[0].content) {
+              const respuestaIA = data.candidates[0].content.parts[0].text;
+              speak(respuestaIA);
+              respuestaObtenida = true;
+            }
+          } catch (errGoogle) {
+            console.warn("Google Gemini ocupado:", errGoogle);
+          }
+        }
+
+        // D. Si ninguno logró responder:
+        if (!respuestaObtenida) {
+          speak("Disculpe señor, no pude encontrar información sobre ese tema en la red.");
+        }
+
+      } catch (error) {
+        console.error("Fallo general:", error);
+        speak("Señor, ocurrió una interrupción en el enlace de datos.");
+      } finally {
+        statusText.innerText = "SISTEMA EN LÍNEA";
+      }
+    }
+  </script>
+</body>
+</html>
